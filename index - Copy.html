@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="LOST HORIZON: THE ISLAND OF SECRETS — A playable 3D browser mystery and adventure game built with Three.js." />
+  <title>LOST HORIZON: The Island of Secrets</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===================== LOADING SCREEN ===================== -->
+  <div id="loading-screen" class="loading-screen">
+    <svg class="loading-compass" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" stroke="rgba(92,232,242,0.55)" stroke-width="2" />
+      <circle cx="50" cy="50" r="36" stroke="rgba(236,192,108,0.45)" stroke-width="1" stroke-dasharray="4 4" />
+      <polygon points="50,10 58,50 50,43 42,50" fill="#ecc06c" />
+      <polygon points="50,90 58,50 50,57 42,50" fill="#5ce8f2" opacity="0.8" />
+      <circle cx="50" cy="50" r="4" fill="#eef7f8" />
+    </svg>
+    <h1 class="loading-title">LOST HORIZON</h1>
+    <div class="loading-sub">THE ISLAND OF SECRETS</div>
+    <div class="loading-bar-wrap">
+      <div id="loading-bar" class="loading-bar"></div>
+    </div>
+    <div id="loading-status" class="loading-status">Charting island waters...</div>
+    <div class="loading-quote">“Some islands vanish from the map. Others wait to be remembered.”</div>
+  </div>
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <section id="main-menu" class="main-menu hidden">
+    <div class="menu-panel">
+      <div class="menu-kicker">3D Mystery Adventure</div>
+      <h1 class="menu-title">LOST<br/>HORIZON</h1>
+      <div class="menu-subtitle">THE ISLAND OF SECRETS</div>
+      <p class="menu-desc">
+        Stranded beneath an uncharted cliffside peak, uncover the fate of Station Helios-04.
+        Explore dense pine forests, a hidden crystal cavern behind the waterfall, ruined watchtowers,
+        and an ancient stone circle to awaken the island’s beacon.
+      </p>
+      <div class="menu-actions">
+        <button id="btn-start" class="btn btn-primary">Start Game</button>
+        <button id="btn-continue" class="btn btn-ghost" disabled>Continue</button>
+      </div>
+      <div id="menu-save-note" class="menu-save-note"></div>
+      <div class="menu-keys">
+        <span class="key-chip"><b>WASD</b> Move</span>
+        <span class="key-chip"><b>Mouse</b> Look</span>
+        <span class="key-chip"><b>E</b> Interact</span>
+        <span class="key-chip"><b>V</b> 1P / 3P</span>
+        <span class="key-chip"><b>Shift</b> Sprint</span>
+        <span class="key-chip"><b>ESC</b> Pause</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ACTIVE HUD ===================== -->
+  <div id="hud" class="hud hidden">
+    <!-- Mission Objective Card -->
+    <div class="mission-card">
+      <div class="mission-header">
+        <span id="mission-num" class="mission-num">01</span>
+        <span id="mission-title" class="mission-title">Stranded on Helios</span>
+      </div>
+      <div id="mission-desc" class="mission-desc">Search the survivor camp near the arrival pier for Dr. Vance’s journal.</div>
+      <div id="mission-progress" class="mission-progress"></div>
+    </div>
+
+    <!-- Compass -->
+    <div class="compass-wrap">
+      <div class="compass-bar">
+        <div id="compass-track" class="compass-track"></div>
+        <div id="compass-marker" class="compass-marker hidden"></div>
+      </div>
+      <span id="compass-dist" class="compass-dist"></span>
+    </div>
+
+    <!-- Right Quick Actions & Minimap -->
+    <div class="hud-right">
+      <div class="hud-chip-row">
+        <button id="btn-time-cycle" class="hud-pill" title="Cycle Time of Day">🕒 <span id="clock-label">08:10</span></button>
+        <button id="btn-weather-cycle" class="hud-pill" title="Cycle Weather"><span id="weather-label">☀ Clear</span></button>
+      </div>
+      <div class="hud-chip-row">
+        <button id="btn-mute-hud" class="hud-pill active" title="Mute / Unmute Audio (M)">🔊</button>
+        <button id="btn-lantern-hud" class="hud-pill active" title="Toggle Lantern (F)">🔦</button>
+        <button id="btn-cam-hud" class="hud-pill" title="Switch Camera (V)">🎥 <span id="cam-mode-label">3P</span></button>
+        <button id="btn-inv-hud" class="hud-pill" title="Inventory & Notes (I)">🎒</button>
+        <button id="btn-pause-hud" class="hud-pill" title="Pause (ESC)">⏸</button>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="148" height="148"></canvas>
+      </div>
+    </div>
+
+    <!-- Crosshair (1P only) -->
+    <div id="crosshair" class="crosshair hidden"></div>
+
+    <!-- Contextual Interaction Prompt -->
+    <button id="interact-prompt" class="interact-prompt hidden">
+      <span class="interact-key">E</span>
+      <span id="interact-text" class="interact-text">Interact</span>
+    </button>
+  </div>
+
+  <!-- ===================== MOBILE CONTROLS ===================== -->
+  <div id="mobile-controls" class="mobile-controls hidden">
+    <div id="joy-base" class="joy-base">
+      <div id="joy-stick" class="joy-stick"></div>
+    </div>
+    <div id="touch-look" class="touch-look"></div>
+    <div class="mobile-btns">
+      <button id="m-btn-interact" class="m-btn">Use</button>
+      <button id="m-btn-cam" class="m-btn">Cam</button>
+      <button id="m-btn-jump" class="m-btn">Jump</button>
+      <button id="m-btn-inv" class="m-btn">Pack</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===================== MODAL OVERLAYS ===================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <!-- Inventory / Documents / Missions -->
+    <div id="inventory-modal" class="modal-card hidden">
+      <div class="modal-header">
+        <h2 class="modal-title">Expedition Journal</h2>
+        <button id="btn-inv-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="inv-tabs">
+        <button class="inv-tab active" data-tab="items">Items</button>
+        <button class="inv-tab" data-tab="docs">Documents</button>
+        <button class="inv-tab" data-tab="missions">Missions</button>
+      </div>
+      <div id="inv-content" class="inv-list"></div>
+    </div>
+
+    <!-- Document Reader -->
+    <div id="doc-modal" class="modal-card doc-card hidden">
+      <div class="modal-header">
+        <div>
+          <span id="doc-tag" class="doc-tag">CLUE</span>
+          <h2 id="doc-title" class="modal-title">Document</h2>
+        </div>
+        <button id="btn-doc-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="doc-meta" class="doc-meta"></div>
+      <div id="doc-body" class="doc-body"></div>
+      <div id="doc-hint" class="doc-hint hidden"></div>
+    </div>
+
+    <!-- Cipher Lock Puzzle -->
+    <div id="puzzle-modal" class="modal-card puzzle-card hidden">
+      <div class="modal-header">
+        <h2 class="modal-title">Helios-04 Cipher Lock</h2>
+        <button id="btn-puzzle-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="puzzle-status" class="puzzle-status">Rotate the three glyphs to unseal the vault door.</div>
+      <div id="puzzle-dials" class="puzzle-dials"></div>
+      <div id="puzzle-hint-box" class="puzzle-hint-box hidden"></div>
+      <div class="puzzle-actions">
+        <button id="btn-puzzle-hint" class="btn btn-ghost btn-sm">Clue Notes</button>
+        <button id="btn-puzzle-submit" class="btn btn-primary">Engage Lock</button>
+      </div>
+    </div>
+
+    <!-- Pause & Settings Menu -->
+    <div id="pause-modal" class="modal-card hidden">
+      <div class="modal-header">
+        <h2 class="modal-title">Paused</h2>
+        <button id="btn-resume" class="modal-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>Camera Mode (V)</span><strong id="pause-cam-text">Third-Person (3P)</strong></div>
+        <button id="btn-pause-cam" class="btn btn-ghost btn-sm">Toggle First / Third Person</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>Time of Day</span><strong id="pause-clock">08:10</strong></div>
+        <input id="time-slider" type="range" min="0" max="1" step="0.005" value="0.34" />
+        <div class="preset-row">
+          <button class="btn btn-ghost btn-sm" data-time-preset="0.28">Dawn</button>
+          <button class="btn btn-ghost btn-sm" data-time-preset="0.5">Noon</button>
+          <button class="btn btn-ghost btn-sm" data-time-preset="0.74">Sunset</button>
+          <button class="btn btn-ghost btn-sm" data-time-preset="0.02">Night</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>Weather Atmosphere</span></div>
+        <div class="preset-row">
+          <button class="btn btn-ghost btn-sm active" data-weather-btn="clear">Clear</button>
+          <button class="btn btn-ghost btn-sm" data-weather-btn="mist">Mist</button>
+          <button class="btn btn-ghost btn-sm" data-weather-btn="rain">Rain Storm</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>Graphics Quality</span></div>
+        <select id="quality-select">
+          <option value="high">High (Crisp Shadows & Dense Foliage)</option>
+          <option value="balanced">Balanced (Recommended Laptops)</option>
+          <option value="low">Low (Best Mobile Battery / FPS)</option>
+        </select>
+      </div>
+
+      <div class="setting-row audio-mixer">
+        <div class="setting-label"><span>Audio Mixer</span><button id="btn-mute" class="btn btn-ghost btn-sm" style="padding:4px 10px;">🔊 Mute</button></div>
+        <div class="mixer-item">
+          <div class="mixer-label"><span>Master Volume</span><strong id="vol-master-pct">75%</strong></div>
+          <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.75" />
+        </div>
+        <div class="mixer-item">
+          <div class="mixer-label"><span>Background Music</span><strong id="vol-music-pct">45%</strong></div>
+          <input id="music-slider" type="range" min="0" max="1" step="0.01" value="0.45" />
+        </div>
+        <div class="mixer-item">
+          <div class="mixer-label"><span>Environment (Ocean, Forest, Rain)</span><strong id="vol-env-pct">75%</strong></div>
+          <input id="env-slider" type="range" min="0" max="1" step="0.01" value="0.75" />
+        </div>
+        <div class="mixer-item">
+          <div class="mixer-label"><span>Sound Effects (Steps, Doors, UI)</span><strong id="vol-sfx-pct">85%</strong></div>
+          <input id="sfx-slider" type="range" min="0" max="1" step="0.01" value="0.85" />
+        </div>
+        <div class="preset-row" style="margin-top:4px;">
+          <button id="btn-test-sfx" class="btn btn-ghost btn-sm" type="button">Test Chime</button>
+          <button id="btn-test-door" class="btn btn-ghost btn-sm" type="button">Test Door</button>
+          <button id="btn-test-thunder" class="btn btn-ghost btn-sm" type="button">Test Thunder</button>
+        </div>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-resume-2" class="btn btn-primary" onclick="document.getElementById('btn-resume').click()">Resume Game</button>
+        <button id="btn-save-game" class="btn btn-ghost">Save Progress</button>
+        <button id="btn-pause-restart" class="btn btn-ghost">Restart</button>
+        <button id="btn-pause-menu" class="btn btn-ghost" style="grid-column:1 / -1">Return to Main Menu</button>
+      </div>
+    </div>
+
+    <!-- Finale Overlay -->
+    <div id="finale-modal" class="modal-card finale-card hidden">
+      <span class="doc-tag">MYSTERY SOLVED</span>
+      <h2 class="modal-title" style="margin-top:8px;">The Horizon Awakens</h2>
+      <p style="color:#d6e9ed; line-height:1.6; font-size:0.93rem; margin-top:10px;">
+        A pillar of turquoise light pierces the clouds above Station Helios-04. The storm clears,
+        the ancient stone circle hums in resonance, and your distress coordinates beam across the open sea.
+      </p>
+      <div id="finale-stats" class="finale-stats"></div>
+      <div class="puzzle-actions">
+        <button id="btn-explore" class="btn btn-primary">Keep Exploring</button>
+        <button id="btn-finale-menu" class="btn btn-ghost">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
